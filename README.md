@@ -11,7 +11,7 @@ The original authors released their cleaned data and code ([CornellPACLab/data_h
 - **The headline test reproduces exactly.** All three published Wilcoxon statistics for combined vs single-study training match to the digit (W = 53,200, 63,089, 55,373).
 - **Tested across people instead of across 432 correlated hyperparameter configs**, the combined-data advantage is significant in 1 of 4 cells (CrossCheck stress, 0.011 MAE on a 0 to 3 scale).
 - **No configuration beats a training-median baseline** in any cell. The paper's mean baseline is weaker under MAE.
-- **A configuration chosen without the test person ties the median baseline**, and combined training is never better than single.
+- **A configuration chosen without the test person ties the median baseline**, and combined training is not significantly better than single.
 - **The StudentLife sleep self-report correction** uses held-out participants' survey answers but does not change the results.
 - **Not reproduced:** the original Table 6 counts for CrossCheck (16 to 20% of configs beating the mean baseline vs our 4 to 5%). Cause unknown; the released training script can't run as posted, so the published numbers came from a different version.
 
@@ -24,7 +24,7 @@ Details and every number: [FINDINGS.md](FINDINGS.md). Saved outputs of every ana
 | `scripts/prep.py`, `scripts/model.py` | Re-implementation of the original data prep, LOSO split, scaling, SMOTE, neighbor selection and GBT |
 | `scripts/01`–`04` | Sanity checks (sample sizes, broken arg list), sleep offset check, mean vs median baselines |
 | `scripts/05_run_grid.py` | Full 2,592-run grid (3 training sets x 2 targets x 432 configs), resumable |
-| `scripts/06_analyze.py` | All main analyses: reproduction, per-config and per-person tests, baselines, honest config selection |
+| `scripts/06_analyze.py` | All main analyses: reproduction, per-config and per-person tests, baselines, config selection without the test person |
 | `scripts/07`–`10` | StudentLife sleep rebuilt from raw phone-lock data, uncorrected grid, comparison |
 | `scripts/11_rosner_order.py`, `14`–`15` | Clustered Wilcoxon checks: tie/order sensitivity and agreement with R `clusrank` |
 | `scripts/12`–`13` | Figures 1 and 2 |

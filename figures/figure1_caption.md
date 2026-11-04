@@ -1,4 +1,4 @@
-**Figure 1. Honestly selected models do no better than predicting the training median.**
+**Figure 1. Models chosen without the test person do no better than predicting the training median.**
 
 Each dot is one held-out person. The y-axis is that person's MAE minus their MAE under a training-median baseline, so 0 means "no better than the median" and values above 0 mean worse. For each person, the selected model is the configuration (of 432) with the lowest mean error across all *other* people, trained on the single study (blue) or on both studies combined (orange). Large markers show the mean with a 95% confidence interval.
 

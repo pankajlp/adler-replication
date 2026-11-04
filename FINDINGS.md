@@ -1,97 +1,113 @@
-# Adler et al. (2022) replication check: running notes
+# Reanalysis of Adler et al. (2022): findings
 
 **Paper:** Adler, Wang, Mohr & Choudhury (2022). Machine learning for passive mental health symptom prediction: Generalization across different longitudinal mobile sensing studies. *PLOS ONE* 17(4): e0266516.
-**Code + cleaned data:** github.com/CornellPACLab/data_heterogeneity (cloned into `upstream/`, commit 21a765b)
-**Raw data:** CrossCheck (Cornell Box link in their README) and StudentLife (studentlife.cs.dartmouth.edu), both public.
+**Code and cleaned data used:** github.com/CornellPACLab/data_heterogeneity, commit 21a765b. Only the shipped CSVs were read.
+**Raw data:** StudentLife (Zenodo record 3529253), used only for the sleep check in section 3.
 
-## Why this paper
+Thank you for releasing the cleaned data and code. Everything below depends on it.
 
-- Public code and data, no application needed.
-- Two well-known open sensing datasets (CrossCheck for schizophrenia, StudentLife for college students).
-- A clear, testable claim: models trained on the two studies combined beat a baseline more often than models trained on one study.
-- A pipeline with room for problems: cross-study feature alignment, 3-day windows, SMOTE on a regression target, nearest-neighbor "personalization", 432 hyperparameter configs, and custom statistics.
-- We could not find any earlier replication.
+## How the pipeline was rebuilt
 
-## How we're running it
+`scripts/prep.py` mirrors the data preparation in `run_cv.py` (lines 37 to 104). `scripts/model.py` re-implements the leave-one-subject-out split, scaling, SMOTE, neighbor selection and the Huber-loss GBT. Environment: Python 3.10, scikit-learn 1.0.2, pandas 1.3.5, imbalanced-learn 0.8.1. These are close to the repo's `requirements.txt`; the exact pins have no Apple Silicon wheels.
 
-Auto mode won't run the repo's own Python (it's downloaded code), so `scripts/` re-implements the pieces we need from reading their code: data prep (`prep.py`, mirrors `run_cv.py` lines 37-104), the LOSO split, and scaling / SMOTE / neighbor selection / GBT fitting (`model.py`). We only read their shipped CSVs. Env: Python 3.10, sklearn 1.0.2, pandas 1.3.5, imbalanced-learn 0.8.1 (close to their requirements.txt; the exact pins have no arm64 wheels).
+The full grid is 432 configurations x 3 training sets x 2 targets = 2,592 runs. Per-run predictions for every person-day are in `derived/grid/`.
 
-## What we've checked so far
+## 1. What reproduces
 
-1. **Sample sizes match the paper exactly.** CrossCheck 51 people / 5,665 test EMAs. StudentLife 15 people / 597 EMAs for sleep and 9 people / 307 EMAs for stress. (`01_sanity.py`)
+**Sample sizes match exactly.** CrossCheck: 51 people, 5,665 test EMAs. StudentLife: 15 people / 597 EMAs for sleep, 9 people / 307 EMAs for stress. (`01_sanity.py`)
 
-2. **The shipped `run_cv.py` can't run.** It builds a 10-item argument list (`m` appears twice) but `train_validate_model` unpacks 9, so the first job hits `ValueError` and the worker calls `sys.exit(1)`. The published results must come from an earlier version of the script. Small, but it means the repo as posted doesn't reproduce anything.
+**The headline test matches to the digit.** Wilcoxon across configurations, combined vs single-study training, one-sided:
 
-3. **StudentLife sleep duration is adjusted with each person's own survey answers.** `clean_sleep_data` is called with `ema_df=studentlife_ema_df, correction='median'`. That shifts every person's sensed sleep duration by the median of (their self-reported sleep hours minus sensed duration) over all their days. Under leave-one-subject-out, all of those days are test days, and self-reported hours come from the same survey as the sleep-quality target.
+| Target | Held-out study | Paper W (n = 432) | Rebuilt W | Rebuilt p |
+|---|---|---|---|---|
+| Sleep | CrossCheck | 53,200, p = .007 | 53,200 | .007 |
+| Sleep | StudentLife | 63,089, p < .001 | 63,089 | < .001 |
+| Stress | CrossCheck | 55,373, p < .001 | 55,373 | < .001 |
+| Stress | StudentLife | n.s. | 45,740 | .65 |
 
-   We rebuilt nightly sleep from the raw phone-lock data (Zenodo record 3529253, parsed with the pure-Python `rdata` reader) using their exact algorithm. With the correction switched on, our 3-day features match the shipped file exactly in 99.1% of 1,492 rows (r = .996), so the rebuild is faithful. The per-person offsets are big: -3.95 to +3.07 hours (SD 1.46 h). The correction shrinks between-person spread in `sleep_duration` from 1.41 h to 0.39 h. (`08_rebuild_sleep.py`)
+Since all three W values are identical, the rebuilt pipeline very likely gives the same per-configuration errors as the original.
 
-   **Correction to our first read:** we first took the r = .73 between people's mean `sleep_duration` and mean self-reported hours as a sign of leakage. It isn't. The uncorrected sensor value shows the same correlation (r = .74 with self-reported hours, .52 with sleep quality, vs .73 and .51 corrected). Phone-lock sleep really does track self-report between people. So the correction is a methodological problem (it uses test-person answers), but not obviously a source of inflated accuracy. We then reran the StudentLife folds of the grid with uncorrected sleep (`09_run_grid_uncorrected.py`, all 1,728 jobs) and compared per-person MAE on every config finished in both runs (`10_compare_uncorrected.py`). The correction makes no real difference to model error:
+**The clustered Wilcoxon (`rosner_test`) agrees with R.** Compared against `clusrank::clusWilcox.test` (v1.0.4, method "rgl") on 151 configuration-vs-baseline tests: Z correlates 1.000, median absolute difference 0.001. The two agree on p < .05 in 150 of 151 tests; the one exception sits on the line (.0491 vs .0504). The docstring example (crsdUnb) also reproduces exactly. (`14_export_for_clusrank.py`, `15_clusrank.R`)
 
-   | Target | Trained on | Configs | MAE corrected | MAE uncorrected | People-level p |
-   |---|---|---|---|---|---|
-   | Sleep | StudentLife | 432 | 0.822 | 0.821 | .62 |
-   | Sleep | Both | 432 | 0.811 | 0.816 | .14 |
-   | Stress | StudentLife | 432 | 0.831 | 0.827 | .67 |
-   | Stress | Both | 432 | 0.836 | 0.835 | .82 |
+## 2. Questions about the analysis
 
-   The best config is identical either way (0.609 sleep, 0.666 stress). An earlier partial run had shown a small gap (+0.023, p = .028), but that was on the cheapest configs only and went away with the full grid. So the correction is a method flaw worth noting, but it does not inflate the results. (Side note for later: the best StudentLife configs land right at the training-median baseline, 0.607 sleep and 0.665 stress.)
+### 2a. The unit of the combined vs single test
 
-   Side note: their sleep and unlock code uses `Timedelta.seconds`, which ignores whole days. Two lock periods 1 day and 15 min apart look 15 min apart, so separate nights can get merged. We copied this as-is to match the shipped data. Participant 39 has no night-time locks at all.
+The Wilcoxon tests above treat the 432 configurations as independent samples. The configurations are fit to the same people and are highly correlated, so the test can be very confident about a small average difference.
 
-4. **The baseline is the training mean, but the metric is MAE.** The median minimizes MAE. Under the same LOSO folds, a training-median baseline beats the mean baseline for StudentLife sleep (0.607 vs 0.648), StudentLife stress (0.665 vs 0.729) and CrossCheck sleep (0.764 vs 0.788), and ties for CrossCheck stress (0.797 vs 0.801). (`04_baselines.py`)
+Averaging each person's error over configurations and testing across people instead (51 CrossCheck, 15 or 9 StudentLife):
 
-5. **The model itself starts at the median.** sklearn's Huber-loss GBT initializes at the training median. With learning rate 0.001 and 20-100 trees it barely moves from there, so part of the 432-config grid is close to a median predictor and would "beat the mean baseline" without learning anything from the sensors. We'll count these once the grid finishes.
+| Target | Held-out study | Mean gain from combined (MAE, 0 to 3 scale) | p (across people) |
+|---|---|---|---|
+| Sleep | CrossCheck | 0.0006 | .33 |
+| Sleep | StudentLife | 0.012 | .21 |
+| Stress | CrossCheck | 0.011 | .013 |
+| Stress | StudentLife | -0.005 | .59 |
 
-6. **The combined-vs-single test treats configs as independent samples.** The Wilcoxon tests in the paper (W = 53,200, 63,089, 55,373) are run across the 432 hyperparameter configs, not across people. Configs are fit on the same people and are highly correlated, and StudentLife has only 15 (sleep) or 9 (stress) people. We'll rerun the test with people as the unit.
+CrossCheck stress keeps a small, significant gain. The other cells do not. See Figure 2.
 
-7. **Multiple comparisons.** The notebook's BH correction uses q = 0.25 (cell 35). The paper says α = .05 and doesn't mention a correction.
+### 2b. Mean vs median baseline
 
-**Checked: their Python `rosner_test` agrees with R's `clusrank::clusWilcox.test` (v1.0.4, method "rgl").** It reproduces the crsdUnb example in their docstring exactly (Z = -0.44794, p = .6729). On 151 of our configuration-vs-mean-baseline tests (per cell, up to 10 significant plus 10 random, single and combined), Z correlates 1.000 between the two, median absolute difference 0.001, max 0.03. The two agree on p < .05 in 150 of 151 tests. The exception sits on the line: p = .0491 in Python vs .0504 in R. (`14_export_for_clusrank.py`, `15_clusrank.R`, output `derived/clusrank_compare.csv`.) So the test function is not the reason Table 6 doesn't reproduce.
+The baseline predicts the training mean, and the metric is MAE. The median minimizes MAE, so a training-median baseline is the stronger reference. Under the same folds:
 
-## Results from the full grid (all 2,592 jobs)
+| Target | Held-out study | Mean baseline | Median baseline |
+|---|---|---|---|
+| Sleep | CrossCheck | 0.788 | 0.764 |
+| Sleep | StudentLife | 0.648 | 0.607 |
+| Stress | CrossCheck | 0.801 | 0.797 |
+| Stress | StudentLife | 0.729 | 0.665 |
 
-All cells complete, 432 configs each. Final run of `06_analyze.py` on 2026-11-04.
+scikit-learn's Huber-loss GBT also starts from the training median. With a learning rate of 0.001 and 20 to 100 trees it moves little from there. About 1 in 8 configurations barely varies its predictions within a person (SD < 0.05).
 
-8. **The paper's headline test reproduces.** Wilcoxon across configs, combined vs single (one-sided):
+Share of the 432 configurations that beat each baseline (clustered Wilcoxon, p < .05, uncorrected):
 
-   | Target | Held-out | Paper W (n = 432) | Ours W (n = 432) | Ours p |
-   |---|---|---|---|---|
-   | Sleep | CrossCheck | 53,200, p = .007 | **53,200** | .007 |
-   | Sleep | StudentLife | 63,089, p < .001 | **63,089** | < .001 |
-   | Stress | CrossCheck | 55,373, p < .001 | **55,373** | < .001 |
-   | Stress | StudentLife | n.s. | 45,740 | .65 |
+| Target | Held-out study | Single vs mean | Combined vs mean | Single vs median | Combined vs median |
+|---|---|---|---|---|---|
+| Sleep | CrossCheck | 4.2% | 4.4% | 0% | 0% |
+| Sleep | StudentLife | 10.2% | 10.6% | 0% | 0% |
+| Stress | CrossCheck | 4.2% | 4.9% | 0% | 0% |
+| Stress | StudentLife | 1.6% | 0.9% | 0% | 0% |
 
-   All three published W values match exactly. So our rebuilt pipeline gives the same per-config MAEs they had, down to the ranks.
+### 2c. Choosing a configuration without the test person
 
-9. **With people as the unit, the combined-data advantage mostly disappears.** Same comparison, but averaging each person's error over configs and testing across people (51 CrossCheck, 15 or 9 StudentLife). Only CrossCheck stress stays significant (p = .013, MAE gain 0.011 on a 0-3 scale). CrossCheck sleep p = .33 (gain 0.001), StudentLife sleep p = .21, StudentLife stress p = .59 (combined slightly worse).
+For each held-out person, we picked the configuration with the lowest error on everyone else, then scored it on that person:
 
-10. **No config beats a median baseline. None, in any cell.** Share of the 432 configs that beat each baseline (clustered Wilcoxon, p < .05, no correction):
+| Target | Held-out study | Single | Combined | Mean baseline | Median baseline |
+|---|---|---|---|---|---|
+| Sleep | CrossCheck | 0.765 | 0.765 | 0.788 | 0.764 |
+| Sleep | StudentLife | 0.609 | 0.609 | 0.648 | 0.607 |
+| Stress | CrossCheck | 0.767 | 0.732 | 0.801 | 0.797 |
+| Stress | StudentLife | 0.703 | 0.667 | 0.729 | 0.665 |
 
-    | Target | Held-out | Single vs mean | Combined vs mean | Single vs median | Combined vs median | Near-constant |
-    |---|---|---|---|---|---|---|
-    | Sleep | CrossCheck | 4.2% | 4.4% | 0% | 0% | 13.4% |
-    | Sleep | StudentLife | 10.2% | 10.6% | 0% | 0% | 11.3% |
-    | Stress | CrossCheck | 4.2% | 4.9% | 0% | 0% | 13.9% |
-    | Stress | StudentLife | 1.6% | 0.9% | 0% | 0% | 11.8% |
+The selected models beat the mean baseline for sleep (p = .02 and .002) and are level with the median baseline in every cell (all p > .5). Combined is not significantly better than single (p = .32 to .91). For CrossCheck stress, combined has the lower average, but per-person differences are mixed (signed-rank p = .91), so a few people account for the gap. See Figure 1.
 
-    About 1 in 8 configs barely varies its predictions within a person (SD < 0.05), which fits finding 5.
+## 3. StudentLife sleep correction
 
-11. **Picking a config honestly doesn't beat the median either.** For each held-out person, we picked the config with the lowest error on everyone else, then scored it on that person:
+`clean_sleep_data` is called with `correction='median'`, which shifts each person's sensed sleep duration by the median of (self-reported hours minus sensed hours) over all of their days. Under leave-one-subject-out these are the held-out person's own survey answers.
 
-    | Target | Held-out | Single | Combined | Mean baseline | Median baseline |
-    |---|---|---|---|---|---|
-    | Sleep | CrossCheck | 0.765 | 0.765 | 0.788 | 0.764 |
-    | Sleep | StudentLife | 0.609 | 0.609 | 0.648 | 0.607 |
-    | Stress | CrossCheck | 0.767 | 0.732 | 0.801 | 0.797 |
-    | Stress | StudentLife | 0.703 | 0.667 | 0.729 | 0.665 |
+We rebuilt nightly sleep from the raw phone-lock data with the same algorithm. With the correction on, it matches the shipped features in 99.1% of 1,492 rows (r = .996). We then reran all StudentLife folds without the correction (`09_run_grid_uncorrected.py`, 1,728 runs):
 
-    The selected models beat the mean baseline for sleep (p = .02 and .002), but they tie or lose to the median baseline everywhere (all p > .5). Combined is never significantly better than single (p = .32 to .91). For CrossCheck stress, combined has a lower average (0.732 vs 0.767), but per-person differences mostly go the other way (signed-rank p = .91), so a few people carry that gap. For sleep, the "best" model is effectively a median predictor.
+| Target | Trained on | MAE with correction | MAE without | p (across people) |
+|---|---|---|---|---|
+| Sleep | StudentLife | 0.822 | 0.821 | .62 |
+| Sleep | Both | 0.811 | 0.816 | .14 |
+| Stress | StudentLife | 0.831 | 0.827 | .67 |
+| Stress | Both | 0.836 | 0.835 | .82 |
 
-12. **One part does not reproduce: Table 6 counts for CrossCheck.** The paper reports that combined training beat the mean baseline in 67 of 432 configs (16%) for CrossCheck sleep and 86 (20%) for CrossCheck stress. Single-study numbers were 24 (6%) and 28 (6%). We get 4.4% and 4.9% combined, 4.2% and 4.2% single. StudentLife is closer (paper 8% / 4% combined, ours 10.6% / 0.9%). Our per-config MAEs match theirs (finding 8: all three W values are identical), and our `rosner_test` copies theirs. Shuffling row order or averaging tied ranks moves the counts by at most one config in one cell (StudentLife stress, 4 vs 5 of 432) and leaves CrossCheck unchanged (`11_rosner_order.py`). We don't know the cause yet. The shipped `run_cv.py` can't run (finding 2), so the published numbers came from code we haven't seen, and that's the obvious place to look. Worth asking the authors rather than guessing.
+The best configuration is the same either way. So the correction does not change the results; it is mentioned only because it uses the held-out person's answers.
 
-    Also from the notebook: the BH correction (q = .25) is applied over all four cells pooled, not within each cell.
+A small note from the same code: the sleep and unlock functions use `Timedelta.seconds`, which drops whole days, so two lock periods 1 day and 15 minutes apart are treated as 15 minutes apart. We kept this as-is to match the shipped data.
 
-## Bottom line so far
+## 4. Things we could not reconcile
 
-The paper's main statistic reproduces, but it rests on treating 432 correlated configs as independent. Tested across people, or against a median baseline (the natural baseline for MAE), the evidence that these sensor models predict next-day sleep or stress (or that pooling studies helps) mostly goes away. The one exception is a small combined-data gain for CrossCheck stress. The self-report sleep correction is a method flaw but doesn't change results (finding 3).
+**`run_cv.py` as posted stops on the first job.** It builds a 10-item argument list (`m` appears twice) while `train_validate_model` unpacks 9, so the worker raises `ValueError`. The published results presumably came from an earlier version.
+
+**Table 6 counts for CrossCheck.** The paper reports that combined training beat the mean baseline in 67 of 432 configurations (16%) for CrossCheck sleep and 86 (20%) for CrossCheck stress, with 24 and 28 (6%) for single-study training. We get 4.4% and 4.9% combined, 4.2% and 4.2% single. StudentLife is closer (paper 8% / 4% combined, ours 10.6% / 0.9%).
+
+Since the W values match, the per-configuration errors are very likely the same, and `rosner_test` agrees with R. Shuffling row order or averaging tied ranks changes the counts by at most one configuration in one cell (StudentLife stress, 4 vs 5) and leaves CrossCheck unchanged (`11_rosner_order.py`). Our best guess is a difference in the version of the script that produced Table 6, but we could not confirm this.
+
+**Multiple comparisons.** The notebook applies Benjamini-Hochberg at q = .25 over all four cells pooled (cell 35). The paper reports alpha = .05 without a correction.
+
+## Summary
+
+The main statistic reproduces exactly. When the test is run across people, or against a median baseline, the evidence that the sensor models improve on a constant prediction, or that pooling studies helps, becomes much weaker. The exception is a small combined-data gain for CrossCheck stress. The open questions are the Table 6 counts for CrossCheck and which version of `run_cv.py` produced the published results.
