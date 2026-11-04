@@ -81,6 +81,19 @@ For each held-out person, we picked the configuration with the lowest error on e
 
 The selected models beat the mean baseline for sleep (p = .02 and .002) and are level with the median baseline in every cell (all p > .5). Combined is not significantly better than single (p = .32 to .91). For CrossCheck stress, combined has the lower average, but per-person differences are mixed (signed-rank p = .91), so a few people account for the gap. See Figure 1.
 
+### 2d. Keeping every configuration, clustered by person
+
+Averaging over configurations (section 2a) drops how results vary across models within a person. Keeping all 432 per-person MAEs and running the same clustered Wilcoxon with the person as the cluster (`17_clustered_person_config.py`):
+
+| Target | Held-out study | People | Mean gain from combined | p (one-sided) |
+|---|---|---|---|---|
+| Sleep | CrossCheck | 51 | 0.0006 | .066 |
+| Sleep | StudentLife | 15 | 0.012 | .14 |
+| Stress | CrossCheck | 51 | 0.011 | .38 |
+| Stress | StudentLife | 9 | -0.005 | .51 |
+
+None of the four reaches .05 on this version of the test.
+
 ## 3. StudentLife sleep correction
 
 `clean_sleep_data` is called with `correction='median'`, which shifts each person's sensed sleep duration by the median of (self-reported hours minus sensed hours) over all of their days. Under leave-one-subject-out these are the held-out person's own survey answers.
@@ -98,16 +111,27 @@ The best configuration is the same either way. So the correction does not change
 
 A small note from the same code: the sleep and unlock functions use `Timedelta.seconds`, which drops whole days, so two lock periods 1 day and 15 minutes apart are treated as 15 minutes apart. We kept this as-is to match the shipped data.
 
-## 4. Things we could not reconcile
+## 4. Table 6 reproduces exactly; two column labels are swapped
 
-**`run_cv.py` as posted stops on the first job.** It builds a 10-item argument list (`m` appears twice) while `train_validate_model` unpacks 9, so the worker raises `ValueError`. The published results presumably came from an earlier version.
+All 48 counts in Table 6 (without and with BH correction, including the intersection columns) reproduce exactly (`16_table6_columns.py`). The match requires one change: the first two and the next two column labels are swapped.
 
-**Table 6 counts for CrossCheck.** The paper reports that combined training beat the mean baseline in 67 of 432 configurations (16%) for CrossCheck sleep and 86 (20%) for CrossCheck stress, with 24 and 28 (6%) for single-study training. We get 4.4% and 4.9% combined, 4.2% and 4.2% single. StudentLife is closer (paper 8% / 4% combined, ours 10.6% / 0.9%).
+| Target | Held-out study | Combined beats single | Single beats combined | Combined beats mean | Single beats mean | Paper BC, BS, SC, CS |
+|---|---|---|---|---|---|---|
+| Sleep | CrossCheck | 67 | 24 | 19 | 18 | 67, 24, 19, 18 |
+| Sleep | StudentLife | 35 | 19 | 46 | 44 | 35, 19, 46, 44 |
+| Stress | CrossCheck | 86 | 28 | 21 | 18 | 86, 28, 21, 18 |
+| Stress | StudentLife | 16 | 9 | 4 | 7 | 16, 9, 4, 7 |
 
-Since the W values match, the per-configuration errors are very likely the same, and `rosner_test` agrees with R. Shuffling row order or averaging tied ranks changes the counts by at most one configuration in one cell (StudentLife stress, 4 vs 5) and leaves CrossCheck unchanged (`11_rosner_order.py`). Our best guess is a difference in the version of the script that produced Table 6, but we could not confirm this.
+So the columns labelled BC and BS (baseline vs combined, baseline vs single) hold the per-configuration combined-vs-single tests, and the columns labelled SC and CS hold the tests against the mean baseline. The notebook prints them in the order `both_sig, single_sig, baseline_ae_both_sig, baseline_ae_single_sig` (cell 37), which matches the published numbers.
+
+This affects one sentence in the Results ("training with combined data significantly outperformed baseline mean prediction models more frequently compared to models trained with single-study data") and the matching line in the Discussion. Against the mean baseline, combined and single training succeed about equally often (19 vs 18, 46 vs 44, 21 vs 18, 4 vs 7 configurations). The 16% and 20% figures are configurations where combined training beat single-study training.
+
+## 5. Smaller notes
+
+**`run_cv.py` as posted stops on the first job.** It builds a 10-item argument list (`m` appears twice) while `train_validate_model` unpacks 9, so the worker raises `ValueError`. The published results came from an earlier version; the authors fixed the mismatch in `regression_cv.py` on 2026-11-04 (commit a816d1c).
 
 **Multiple comparisons.** The notebook applies Benjamini-Hochberg at q = .25 over all four cells pooled (cell 35). The paper reports alpha = .05 without a correction.
 
 ## Summary
 
-The main statistic reproduces exactly. When the test is run across people, or against a median baseline, the evidence that the sensor models improve on a constant prediction, or that pooling studies helps, becomes much weaker. The exception is a small combined-data gain for CrossCheck stress. The open questions are the Table 6 counts for CrossCheck and which version of `run_cv.py` produced the published results.
+The main statistic reproduces exactly. When the test is run across people, or against a median baseline, the evidence that the sensor models improve on a constant prediction, or that pooling studies helps, becomes much weaker. The exception is a small combined-data gain for CrossCheck stress when people are the unit (p = .013), which does not hold when every configuration is kept and people are the clusters (p = .38). Table 6 reproduces exactly once two pairs of column labels are swapped, and that swap changes how one finding reads: combined and single-study training beat the mean baseline about equally often.

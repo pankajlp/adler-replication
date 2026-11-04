@@ -1,0 +1,5 @@
+target        ds  people  rows    mean gain  Z      p (one-sided, combined better)
+ema_SLEEPING  cc      51  22032     0.0006   1.51  0.066
+ema_SLEEPING  sl      15   6480     0.0115   1.07  0.142
+ema_STRESSED  cc      51  22032     0.0109   0.31  0.380
+ema_STRESSED  sl       9   3888    -0.0047  -0.02  0.510

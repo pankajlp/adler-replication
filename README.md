@@ -13,7 +13,7 @@ The original authors released their cleaned data and code ([CornellPACLab/data_h
 - **No configuration beats a training-median baseline** in any cell. The paper's mean baseline is weaker under MAE.
 - **A configuration chosen without the test person ties the median baseline**, and combined training is not significantly better than single.
 - **The StudentLife sleep self-report correction** uses held-out participants' survey answers but does not change the results.
-- **Not reproduced:** the original Table 6 counts for CrossCheck (16 to 20% of configs beating the mean baseline vs our 4 to 5%). Cause unknown; the released training script can't run as posted, so the published numbers came from a different version.
+- **Table 6 reproduces exactly** (all 48 counts) once two pairs of column labels are swapped. The 16 to 20% figures are configurations where combined beat single-study training; against the mean baseline, combined and single succeed about equally often.
 
 Details and every number: [FINDINGS.md](FINDINGS.md). Saved outputs of every analysis: [logs/](logs/).
 
@@ -28,6 +28,8 @@ Details and every number: [FINDINGS.md](FINDINGS.md). Saved outputs of every ana
 | `scripts/07`–`10` | StudentLife sleep rebuilt from raw phone-lock data, uncorrected grid, comparison |
 | `scripts/11_rosner_order.py`, `14`–`15` | Clustered Wilcoxon checks: tie/order sensitivity and agreement with R `clusrank` |
 | `scripts/12`–`13` | Figures 1 and 2 |
+| `scripts/16_table6_columns.py` | Table 6 reproduced, with the column-label check |
+| `scripts/17_clustered_person_config.py` | Combined vs single with every person x config result, clustered by person |
 | `derived/grid/`, `derived/grid_uncorrected/` | Per-run predictions for every person-day (4,320 files) |
 | `derived/*.csv` | Analysis outputs |
 | `logs/` | Grid run logs and the printed output of each analysis script |

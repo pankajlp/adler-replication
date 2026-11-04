@@ -1,0 +1,13 @@
+target        ds  | combined>single  single>combined | combined>mean  single>mean | paper BC BS SC CS
+ema_SLEEPING  cc  |              67               24 |            19           18 |       67 24 19 18
+ema_SLEEPING  sl  |              35               19 |            46           44 |       35 19 46 44
+ema_STRESSED  cc  |              86               28 |            21           18 |       86 28 21 18
+ema_STRESSED  sl  |              16                9 |             4            7 |       16  9  4  7
+
+BH (q = .25, pooled): combined>single, single>combined, combined>mean, single>mean; then intersections (no BH)
+                      p_both_better_bh  p_single_better_bh  p_mean_both_bh  p_mean_single_bh  comb_and  single_and
+target       dataset                                                                                              
+ema_SLEEPING cc                     29                   0              11                 2         2           0
+             sl                     14                   0              29                 0         1           0
+ema_STRESSED cc                     60                   0               6                 0         0           0
+             sl                      2                   0               0                 0         0           0
