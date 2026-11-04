@@ -1,0 +1,5 @@
+# 13_figure2.py run 2026-11-04 16:21 IST
+Sleep, CrossCheck    configs mean=+0.0006 p=0.0066 | people mean=+0.0006 p=0.33 range -0.080..+0.045
+Sleep, StudentLife   configs mean=+0.0115 p=1.6e-10 | people mean=+0.0115 p=0.21 range -0.035..+0.094
+Stress, CrossCheck   configs mean=+0.0109 p=0.00046 | people mean=+0.0109 p=0.013 range -0.135..+0.132
+Stress, StudentLife  configs mean=-0.0047 p=0.65 | people mean=-0.0047 p=0.59 range -0.099..+0.066

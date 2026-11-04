@@ -1,0 +1,14 @@
+# 08_rebuild_sleep.py run 2026-11-04 16:20 IST
+offset (hours) summary over people:
+count    48.00
+mean     -1.45
+std       1.46
+min      -3.95
+25%      -2.30
+50%      -1.86
+75%      -0.34
+max       3.07
+sleep_duration: rebuilt matches shipped in 99.1% of 1492 rows (r = 0.9962)
+sleep_start: rebuilt matches shipped in 99.1% of 1492 rows (r = 0.9979)
+rows with shipped sleep but no rebuilt nights: 0
+people with no offset (left unchanged): [39]

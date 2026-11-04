@@ -1,0 +1,7 @@
+# 11_rosner_order.py run 2026-11-04 16:20 IST
+share of configs beating mean baseline (p < .05), single / combined
+  run: as-is | shuffled rows x3 | averaged ranks
+  ema_SLEEPING  cc: single   4.2   4.2   4.2   4.2   4.2 | combined   4.4   4.4   4.4   4.4   4.4
+  ema_SLEEPING  sl: single  10.2  10.2  10.2  10.2  10.2 | combined  10.6  10.6  10.6  10.6  10.6
+  ema_STRESSED  cc: single   4.2   4.2   4.2   4.2   4.2 | combined   4.9   4.9   4.9   4.9   4.9
+  ema_STRESSED  sl: single   1.6   1.6   1.6   1.6   1.6 | combined   0.9   1.2   1.2   1.2   1.2

@@ -1,0 +1,25 @@
+# Original authors' repo (clone it; see README)
+upstream/
+
+# Raw downloads (StudentLife from Zenodo, paper XML)
+raw/
+
+# Environments
+.venv/
+Rlib/
+__pycache__/
+
+# Private notes and email drafts
+EMAIL_*.md
+
+# Intermediate export for the R check (rebuild with 14_export_for_clusrank.py)
+derived/clusrank_input.csv.gz
+
+# Duplicates of logs/ copies
+derived/*.log
+
+# OS
+.DS_Store
+
+# Modified copy of the original authors' StudentLife file (no license); rebuild with 08_rebuild_sleep.py
+derived/studentlife_uncorrected.csv

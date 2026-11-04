@@ -1,0 +1,12 @@
+# 10_compare_uncorrected.py run 2026-11-04 16:20 IST
+configs compared per cell:
+target        train
+ema_SLEEPING  both     432
+              sl       432
+ema_STRESSED  both     432
+              sl       432 
+
+ema_SLEEPING  train=both people=15  MAE corrected=0.811 uncorrected=0.816  diff=+0.006 (people-level p=0.138)  best config: 0.609 vs 0.609
+ema_SLEEPING  train=sl   people=15  MAE corrected=0.822 uncorrected=0.821  diff=-0.001 (people-level p=0.619)  best config: 0.609 vs 0.609
+ema_STRESSED  train=both people= 9  MAE corrected=0.836 uncorrected=0.835  diff=-0.001 (people-level p=0.820)  best config: 0.666 vs 0.666
+ema_STRESSED  train=sl   people= 9  MAE corrected=0.831 uncorrected=0.827  diff=-0.004 (people-level p=0.674)  best config: 0.666 vs 0.665

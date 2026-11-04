@@ -1,0 +1,48 @@
+# 06_analyze.py run 2026-11-04 16:20 IST
+finished configs (single AND combined) per cell:
+target        dataset
+ema_SLEEPING  cc         432
+              sl         432
+ema_STRESSED  cc         432
+              sl         432 
+
+A/C2. Share of configs beating the baseline (clustered Wilcoxon p < .05)
+                        n  single_vs_mean  both_vs_mean  single_vs_median  both_vs_median  near_constant
+target       dataset                                                                                    
+ema_SLEEPING cc       432             4.2           4.4               0.0             0.0           13.4
+             sl       432            10.2          10.6               0.0             0.0           11.3
+ema_STRESSED cc       432             4.2           4.9               0.0             0.0           13.9
+             sl       432             1.6           0.9               0.0             0.0           11.8 
+
+B. Paper-style test: combined vs single across configs (one-sided, single MAE > combined)
+C1. Same with people as the unit (per-person MAE averaged over configs)
+  ema_SLEEPING  cc: configs n=432 W=   53200 p=0.0066 | people n=51 W=  711 p=0.33 mean diff=+0.001
+  ema_SLEEPING  sl: configs n=432 W=   63089 p=1.6e-10 | people n=15 W=   75 p=0.21 mean diff=+0.012
+  ema_STRESSED  cc: configs n=432 W=   55373 p=0.00046 | people n=51 W=  899 p=0.013 mean diff=+0.011
+  ema_STRESSED  sl: configs n=432 W=   45740 p=0.65 | people n= 9 W=   21 p=0.59 mean diff=-0.005
+
+C4. Leave-one-person-out config selection (selection never sees the held-out person)
+  ema_SLEEPING  cc (n=51): MAE single=0.765 both=0.765 mean-base=0.788 median-base=0.764
+      mean_base > single: p=0.021
+      mean_base > both: p=0.021
+      median_base > single: p=0.958
+      median_base > both: p=0.991
+      single > both: p=0.741
+  ema_SLEEPING  sl (n=15): MAE single=0.609 both=0.609 mean-base=0.648 median-base=0.607
+      mean_base > single: p=0.002
+      mean_base > both: p=0.002
+      median_base > single: p=0.979
+      median_base > both: p=0.995
+      single > both: p=0.319
+  ema_STRESSED  cc (n=51): MAE single=0.767 both=0.732 mean-base=0.801 median-base=0.797
+      mean_base > single: p=0.199
+      mean_base > both: p=0.049
+      median_base > single: p=0.530
+      median_base > both: p=0.530
+      single > both: p=0.914
+  ema_STRESSED  sl (n= 9): MAE single=0.703 both=0.667 mean-base=0.729 median-base=0.665
+      mean_base > single: p=0.285
+      mean_base > both: p=0.125
+      median_base > single: p=0.820
+      median_base > both: p=0.936
+      single > both: p=0.410

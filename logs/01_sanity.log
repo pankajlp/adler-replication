@@ -1,0 +1,37 @@
+# 01_sanity.py run 2026-11-04 16:20 IST
+n features: 44
+['act_on foot_ep_0', 'act_on foot_ep_1', 'act_on foot_ep_2', 'act_on foot_ep_3', 'act_on foot_ep_4', 'act_still_ep_0', 'act_still_ep_1', 'act_still_ep_2', 'act_still_ep_3', 'act_still_ep_4', 'act_unknown_ep_0', 'act_unknown_ep_1', 'act_unknown_ep_2', 'act_unknown_ep_3', 'act_unknown_ep_4', 'audio_convo_duration_ep_0', 'audio_convo_duration_ep_1', 'audio_convo_duration_ep_2', 'audio_convo_duration_ep_3', 'audio_convo_duration_ep_4', 'audio_convo_num_ep_0', 'audio_convo_num_ep_1', 'audio_convo_num_ep_2', 'audio_convo_num_ep_3', 'audio_convo_num_ep_4', 'loc_dist_ep_0', 'loc_dist_ep_1', 'loc_dist_ep_2', 'loc_dist_ep_3', 'loc_dist_ep_4', 'loc_visit_num_ep_0', 'loc_visit_num_ep_1', 'loc_visit_num_ep_2', 'loc_visit_num_ep_3', 'loc_visit_num_ep_4', 'missing_days', 'sleep_duration', 'sleep_end', 'sleep_start', 'unlock_duration_ep_0', 'unlock_duration_ep_1', 'unlock_duration_ep_2', 'unlock_duration_ep_3', 'unlock_duration_ep_4']
+cc ema_SLEEPING: folds=51  test EMAs=5665  train rows (fold 1)=5727  all rows=5853
+cc ema_STRESSED: folds=51  test EMAs=5665  train rows (fold 1)=5727  all rows=5853
+sl ema_SLEEPING: folds=15  test EMAs=597  train rows (fold 1)=1041  all rows=1079
+sl ema_STRESSED: folds=9  test EMAs=307  train rows (fold 1)=869  all rows=902
+
+SL target values:
+0.0    176
+1.0    383
+2.0    190
+3.0    153
+NaN    992
+Name: ema_STRESSED, dtype: int64
+0.0     51
+1.0    177
+2.0    469
+3.0    382
+NaN    815
+Name: ema_SLEEPING, dtype: int64
+CC target values:
+0.0    2845
+1.0    1663
+2.0     957
+3.0     388
+Name: ema_STRESSED, dtype: int64
+0.0     566
+1.0     698
+2.0    1973
+3.0    2616
+Name: ema_SLEEPING, dtype: int64
+cc: duplicated (study_id, day) rows = 0
+sl: duplicated (study_id, day) rows = 0
+
+upstream arg list length: 10 (train_validate_model unpacks 9)
+unpack fails: too many values to unpack (expected 9)

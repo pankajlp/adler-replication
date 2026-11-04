@@ -1,0 +1,7 @@
+# 04_baselines.py run 2026-11-04 16:20 IST
+                      people  train_mean  train_median  mae_mean  mae_median  mae_bestconst  median_wins
+target       dataset                                                                                    
+ema_SLEEPING cc           51       2.134           2.0     0.788       0.764          0.764        0.588
+             sl           15       2.096           2.0     0.648       0.607          0.607        0.867
+ema_STRESSED cc           51       0.810           1.0     0.801       0.797          0.797        0.451
+             sl            9       1.352           1.0     0.729       0.665          0.665        0.667

@@ -1,0 +1,13 @@
+# 03_sleep_offset.py run 2026-11-04 16:20 IST
+SL EMA sleep columns: ['ema_Sleep_hour', 'ema_Sleep_rate', 'ema_Sleep_social']
+
+StudentLife, people with >= 30 sleep EMAs: 11
+person-mean sleep_duration vs person-mean self-reported hours (EMA code): r=0.73 p=0.0115
+person-mean sleep_duration vs person-mean sleep quality (target):         r=0.51 p=0.108
+within-person sleep_duration vs self-reported hours: r=0.15
+within-person sleep_duration vs sleep quality:       r=0.08
+
+CrossCheck, people with >= 30 sleep EMAs: 51
+person-mean sleep_duration vs person-mean sleep quality: r=0.11 p=0.425
+SL: sleep_duration SD between people=0.39  within=1.23
+CC: sleep_duration SD between people=2.08  within=2.87

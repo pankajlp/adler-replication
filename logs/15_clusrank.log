@@ -1,0 +1,14 @@
+# 15_clusrank.R run 2026-11-04 16:21 IST
+crsdUnb: Z = -0.44794, p = 0.6729 (upstream docstring: Z = -0.44794, p = 0.6729)
+
+151 tests. Agree on p < .05: 150. Python-only sig: 1. R-only sig: 0
+Correlation of Z: 1.000; median |Z_py - Z_r|: 0.001
+        target dataset  train py_sig r_sig
+1 ema_SLEEPING      cc   both     11    11
+2 ema_STRESSED      cc   both     10    10
+3 ema_SLEEPING      sl   both     11    11
+4 ema_STRESSED      sl   both      4     3
+5 ema_SLEEPING      cc single     10    10
+6 ema_STRESSED      cc single     10    10
+7 ema_SLEEPING      sl single     10    10
+8 ema_STRESSED      sl single      7     7
