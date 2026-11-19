@@ -32,6 +32,7 @@ Details and every number: [FINDINGS.md](FINDINGS.md). Saved outputs of every ana
 | `scripts/17_clustered_person_config.py` | Combined vs single with every person x config result, clustered by person |
 | `derived/grid/`, `derived/grid_uncorrected/` | Per-run predictions for every person-day (4,320 files) |
 | `derived/*.csv` | Analysis outputs |
+| `CORRECTION_DRAFT.md` | Suggested wording for a Table 6 correction, for the authors |
 | `logs/` | Grid run logs and the printed output of each analysis script |
 | `figures/` | Figures with draft captions |
 
