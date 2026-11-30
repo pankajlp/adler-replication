@@ -13,7 +13,7 @@ The original authors released their cleaned data and code ([CornellPACLab/data_h
 - **No configuration beats a training-median baseline** in any cell. The paper's mean baseline is weaker under MAE.
 - **A configuration chosen without the test person ties the median baseline**, and combined training is not significantly better than single.
 - **The StudentLife sleep self-report correction** uses held-out participants' survey answers but does not change the results.
-- **Table 6 reproduces exactly** (all 48 counts) once two pairs of column labels are swapped. The 16 to 20% figures are configurations where combined beat single-study training; against the mean baseline, combined and single succeed about equally often.
+- **Table 6 reproduces exactly** (all 48 counts) once two pairs of column labels are swapped. The 16 to 20% figures are configurations where combined beat single-study training; against the mean baseline, combined and single succeed about equally often uncorrected, and combined more often after BH correction.
 
 Details and every number: [FINDINGS.md](FINDINGS.md). Saved outputs of every analysis: [logs/](logs/).
 
