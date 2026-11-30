@@ -23,3 +23,4 @@ derived/*.log
 
 # Modified copy of the original authors' StudentLife file (no license); rebuild with 08_rebuild_sleep.py
 derived/studentlife_uncorrected.csv
+.watch_state.json
